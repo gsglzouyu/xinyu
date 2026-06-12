@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>心愈小馆 · 温柔自愈空间</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Noto Sans SC',-apple-system,sans-serif;
+    background:#faf6f0;
+    color:#3d3d3d;
+    line-height:1.7;
+    min-height:100vh;
+  }
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:#d4c5b0;border-radius:3px;}
+
+  /* ===== 启动画面 ===== */
+  .splash{
+    position:fixed;inset:0;z-index:1000;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#faf6f0 0%,#f0e8dc 100%);
+    transition:opacity .8s,transform .8s;
+  }
+  .splash.hide{opacity:0;transform:scale(1.05);pointer-events:none;}
+  .splash-icon{font-size:64px;margin-bottom:16px;animation:breathe 3s ease-in-out infinite;}
+  @keyframes breathe{
+    0%,100%{transform:scale(1);opacity:.8;}
+    50%{transform:scale(1.08);opacity:1;}
+  }
+  .splash h1{
+    font-family:'Noto Serif SC',serif;
+    font-size:28px;color:#8b7355;font-weight:600;letter-spacing:4px;
+  }
+  .splash p{color:#a09080;font-size:14px;margin-top:8px;letter-spacing:2px;}
+  .splash-btn{
+    margin-top:32px;
+    padding:12px 48px;
+    border:1.5px solid #c4b49a;
+    background:transparent;
+    border-radius:30px;
+    color:#8b7355;
+    font-size:15px;
+    cursor:pointer;
+    transition:all .3s;
+    font-family:inherit;
+    letter-spacing:2px;
+  }
+  .splash-btn:hover{background:#c4b49a;color:#fff;}
+
+  /* ===== 主界面 ===== */
+  .app{max-width:480px;margin:0 auto;padding:0 20px 40px;display:none;}
+  .app.show{display:block;animation:fadeIn .6s;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+  /* Header */
+  .header{
+    padding:40px 0 8px;
+    text-align:center;
+  }
+  .header .icon{font-size:48px;}
+  .header h1{
+    font-family:'Noto Serif SC',serif;
+    font-size:24px;color:#8b7355;
+    margin-top:4px;
+    font-weight:600;
+    letter-spacing:3px;
+  }
+  .header p{
+    color:#a09080;
+    font-size:13px;
+    margin-top:6px;
+    letter-spacing:1px;
+  }
+
+  /* 导航卡片 */
+  .nav-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin:24px 0;
+  }
+  .nav-card{
+    background:#fff;
+    border-radius:16px;
+    padding:20px 16px;
+    text-align:center;
+    cursor:pointer;
+    transition:all .3s;
+    box-shadow:0 2px 12px rgba(0,0,0,.04);
+    border:1px solid rgba(196,180,154,.15);
+  }
+  .nav-card:hover,.nav-card:active{
+    transform:translateY(-2px);
+    box-shadow:0 6px 20px rgba(0,0,0,.08);
+    border-color:#c4b49a;
+  }
+  .nav-card .emoji{font-size:32px;display:block;margin-bottom:6px;}
+  .nav-card .label{font-size:14px;color:#5a4a35;font-weight:500;}
+  .nav-card .desc{font-size:11px;color:#a09080;margin-top:2px;}
+
+  /* ===== 页面通用 ===== */
+  .page{display:none;animation:fadeIn .4s;}
+  .page.active{display:block;}
+  .back-btn{
+    display:inline-block;
+    padding:6px 0;
+    color:#a09080;
+    font-size:13px;
+    cursor:pointer;
+    margin-bottom:16px;
+    transition:color .2s;
+    border:none;background:none;font-family:inherit;
+  }
+  .back-btn:hover{color:#8b7355;}
+  .page-title{
+    font-family:'Noto Serif SC',serif;
+    font-size:20px;color:#8b7355;font-weight:600;
+    margin-bottom:4px;
+  }
+  .page-sub{
+    font-size:13px;color:#a09080;
+    margin-bottom:20px;
+  }
+
+  /* 情绪卡片 */
+  .emotion-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:10px;
+  }
+  .emotion-card{
+    background:#fff;
+    border-radius:14px;
+    padding:16px 8px;
+    text-align:center;
+    cursor:pointer;
+    border:1px solid rgba(196,180,154,.12);
+    transition:all .25s;
+  }
+  .emotion-card:hover,.emotion-card.selected{
+    border-color:#c4b49a;
+    background:#fcf9f5;
+    transform:translateY(-1px);
+  }
+  .emotion-card .e-emoji{font-size:28px;}
+  .emotion-card .e-label{font-size:12px;color:#5a4a35;margin-top:4px;}
+
+  /* 情绪结果 */
+  .emotion-result{
+    display:none;
+    background:#fff;
+    border-radius:16px;
+    padding:24px;
+    margin-top:16px;
+    border:1px solid rgba(196,180,154,.15);
+  }
+  .emotion-result.show{display:block;}
+  .emotion-result .er-title{
+    font-size:16px;font-weight:600;color:#8b7355;
+  }
+  .emotion-result .er-msg{
+    font-size:13px;color:#5a4a35;
+    margin:12px 0 16px;
+    line-height:1.8;
+  }
+  .emotion-result .er-action{
+    background:#f5efe8;
+    border-radius:12px;
+    padding:16px;
+    font-size:13px;
+    color:#5a4a35;
+    line-height:1.7;
+  }
+  .emotion-result .er-action strong{color:#8b7355;}
+
+  /* 身体地图 */
+  .body-container{
+    display:flex;
+    gap:20px;
+    align-items:flex-start;
+  }
+  .body-svg-wrap{
+    flex-shrink:0;
+    width:160px;
+    position:sticky;top:20px;
+  }
+  .body-points{flex:1;}
+  .body-part{
+    background:#fff;
+    border-radius:12px;
+    padding:14px 16px;
+    margin-bottom:10px;
+    border:1px solid rgba(196,180,154,.12);
+    cursor:pointer;
+    transition:all .25s;
+  }
+  .body-part:hover,.body-part.active{
+    border-color:#c4b49a;
+    background:#fcf9f5;
+  }
+  .body-part .bp-title{
+    font-size:14px;font-weight:500;color:#5a4a35;
+  }
+  .body-part .bp-title .icon{font-size:18px;margin-right:6px;}
+  .body-part .bp-detail{
+    display:none;
+    font-size:13px;color:#7a6a55;
+    margin-top:8px;
+    line-height:1.8;
+    border-top:1px dashed rgba(196,180,154,.2);
+    padding-top:8px;
+  }
+  .body-part .bp-detail.show{display:block;}
+
+  /* SVG 人体 */
+  .body-svg-wrap svg{width:100%;height:auto;}
+  .body-dot{cursor:pointer;transition:all .3s;}
+  .body-dot:hover,.body-dot.active{fill:#c4b49a;stroke:#8b7355;stroke-width:2;}
+
+  /* 七日自愈 */
+  .day-card{
+    background:#fff;
+    border-radius:16px;
+    padding:20px;
+    margin-bottom:12px;
+    border:1px solid rgba(196,180,154,.12);
+    cursor:pointer;
+    transition:all .25s;
+  }
+  .day-card:hover{border-color:#c4b49a;}
+  .day-card .day-num{
+    font-size:12px;color:#a09080;margin-bottom:2px;
+  }
+  .day-card .day-title{
+    font-size:15px;font-weight:600;color:#5a4a35;
+  }
+  .day-card .day-preview{
+    font-size:13px;color:#7a6a55;
+    margin-top:4px;
+  }
+  .day-detail{
+    display:none;
+    background:#f9f5ef;
+    border-radius:14px;
+    padding:20px;
+    margin-top:4px;
+    margin-bottom:16px;
+    line-height:1.9;
+    font-size:13px;
+    color:#5a4a35;
+  }
+  .day-detail.show{display:block;}
+  .day-detail .dd-action{
+    background:#fff;
+    border-radius:10px;
+    padding:14px;
+    margin-top:12px;
+    font-size:13px;
+    border-left:3px solid #c4b49a;
+  }
+
+  /* 呼吸空间 */
+  .breath-area{
+    background:#fff;
+    border-radius:20px;
+    padding:40px 20px;
+    text-align:center;
+    margin-bottom:16px;
+  }
+  .breath-circle{
+    width:140px;height:140px;
+    border-radius:50%;
+    margin:0 auto 20px;
+    background:radial-gradient(circle at 30% 30%,#e8ddd0,#c4b49a);
+    display:flex;align-items:center;justify-content:center;
+    transition:all 4s ease-in-out;
+    position:relative;
+  }
+  .breath-circle .bc-text{
+    font-family:'Noto Serif SC',serif;
+    font-size:18px;color:#fff;font-weight:600;
+    letter-spacing:2px;
+    text-shadow:0 1px 4px rgba(0,0,0,.1);
+  }
+  .breath-circle.inhale{
+    transform:scale(1.25);
+    background:radial-gradient(circle at 30% 30%,#d4c5b0,#a09080);
+  }
+  .breath-circle.exhale{
+    transform:scale(.9);
+    background:radial-gradient(circle at 30% 30%,#f0e8dc,#d4c5b0);
+  }
+  .breath-btn{
+    padding:14px 40px;
+    border:none;
+    border-radius:30px;
+    background:#c4b49a;
+    color:#fff;
+    font-size:15px;
+    cursor:pointer;
+    transition:all .3s;
+    font-family:inherit;
+    letter-spacing:1px;
+    margin-bottom:12px;
+  }
+  .breath-btn:hover{background:#b3a088;}
+  .breath-btn:disabled{opacity:.5;cursor:not-allowed;}
+  .breath-tip{
+    font-size:13px;color:#a09080;line-height:1.8;
+    max-width:320px;margin:0 auto;
+  }
+
+  /* 行动卡片 */
+  .action-box{
+    background:#fff;
+    border-radius:14px;
+    padding:20px;
+    margin:20px 0;
+    border:1px solid rgba(196,180,154,.12);
+  }
+  .action-box h3{
+    font-size:15px;color:#8b7355;margin-bottom:8px;
+  }
+  .action-box ul{
+    list-style:none;
+    padding:0;
+  }
+  .action-box li{
+    padding:6px 0;
+    font-size:13px;color:#5a4a35;
+    padding-left:20px;
+    position:relative;
+  }
+  .action-box li::before{
+    content:'›';
+    position:absolute;left:4px;
+    color:#c4b49a;font-size:18px;line-height:1.4;
+  }
+
+  /* Footer */
+  .footer{
+    text-align:center;
+    padding:40px 0 20px;
+    color:#c4b49a;
+    font-size:12px;
+    letter-spacing:1px;
+  }
+
+  /* ===== 响应式 ===== */
+  @media(max-width:400px){
+    .emotion-grid{grid-template-columns:1fr 1fr;}
+    .body-container{flex-direction:column;}
+    .body-svg-wrap{width:120px;position:static;}
+  }
+
+  /* 文库页面 */
+  .library-toc{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;border:1px solid rgba(196,180,154,.12);}
+  .lib-chapter{margin-bottom:8px;border-radius:12px;overflow:hidden;border:1px solid rgba(196,180,154,.1);}
+  .lib-chapter-header{padding:14px 16px;background:#fff;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:background .2s;}
+  .lib-chapter-header:hover,.lib-chapter-header.active{background:#fcf9f5;}
+  .lib-chapter-header .ch-num{font-size:11px;color:#c4b49a;font-weight:600;letter-spacing:1px;}
+  .lib-chapter-header .ch-title{font-size:14px;color:#5a4a35;font-weight:500;margin-top:2px;}
+  .lib-chapter-header .ch-toggle{color:#c4b49a;font-size:18px;transition:transform .3s;}
+  .lib-chapter-header.open .ch-toggle{transform:rotate(180deg);}
+  .lib-chapter-body{display:none;padding:0 16px 16px;background:#fcf9f5;font-size:13px;color:#5a4a35;line-height:1.9;border-top:1px dashed rgba(196,180,154,.15);}
+  .lib-chapter-body.show{display:block;}
+  .lib-chapter-body p{margin:8px 0;}
+  .lib-chapter-body table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12px;}
+  .lib-chapter-body td,.lib-chapter-body th{border:1px solid #e8ddd0;padding:6px 8px;text-align:left;vertical-align:top;}
+  .lib-chapter-body th{background:#f5efe8;color:#5a4a35;font-weight:500;}
+  .lib-chapter-body strong{color:#8b7355;}
+  .lib-chapter-body code{background:#f0e8dc;padding:2px 6px;border-radius:4px;font-size:12px;}
+  .lib-section{font-size:13px;color:#7a6a55;font-weight:500;margin:12px 0 4px;padding-left:8px;border-left:3px solid #c4b49a;}
+  .lib-list{padding-left:16px;margin:4px 0;}
+  .lib-list li{margin:3px 0;}
+  .lib-blockquote{border-left:3px solid #c4b49a;padding:8px 12px;margin:8px 0;background:#f5efe8;border-radius:0 8px 8px 0;color:#7a6a55;font-style:italic;}
+
+  /* 三层递进布局 */
+  .layer-section{margin-bottom:20px;}
+  .layer-title{font-size:15px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .layer-title .lt-badge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:400;letter-spacing:1px;}
+  .layer-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .layer-card{
+    background:#fff;border-radius:14px;padding:16px 14px;
+    cursor:pointer;transition:all .25s;position:relative;
+    border:1px solid transparent;overflow:hidden;
+  }
+  .layer-card:hover{transform:translateY(-1px);}
+  .layer-card .lc-emoji{font-size:24px;display:block;margin-bottom:4px;}
+  .layer-card .lc-label{font-size:13px;font-weight:500;}
+  .layer-card .lc-desc{font-size:11px;margin-top:2px;opacity:.7;}
+
+  /* 第一层 - 暖橙 */
+  .layer-level-1 .layer-title{color:#c49a6c;}
+  .layer-level-1 .lt-badge{background:#f5efe8;color:#c49a6c;}
+  .layer-level-1 .layer-card{border-color:rgba(196,154,108,.2);}
+  .layer-level-1 .layer-card:hover{border-color:#c49a6c;background:#fdfaf5;}
+  .layer-level-1 .lc-label{color:#8b6f4a;}
+  .layer-level-1 .lc-desc{color:#b09570;}
+
+  /* 第二层 - 绿 */
+  .layer-level-2 .layer-title{color:#7a9e7a;}
+  .layer-level-2 .lt-badge{background:#eef5ee;color:#7a9e7a;}
+  .layer-level-2 .layer-card{border-color:rgba(122,158,122,.2);}
+  .layer-level-2 .layer-card:hover{border-color:#7a9e7a;background:#f5faf5;}
+  .layer-level-2 .lc-label{color:#4a7a4a;}
+  .layer-level-2 .lc-desc{color:#70a070;}
+
+  /* 第三层 - 深棕 */
+  .layer-level-3 .layer-title{color:#8b7355;}
+  .layer-level-3 .lt-badge{background:#f0e8dc;color:#8b7355;}
+  .layer-level-3 .layer-card{border-color:rgba(139,115,85,.2);}
+  .layer-level-3 .layer-card:hover{border-color:#8b7355;background:#faf6f0;}
+  .layer-level-3 .lc-label{color:#5a4a35;}
+  .layer-level-3 .lc-desc{color:#7a6a55;}
+</style>
+</head>
+<body>
+
+<!-- ===== 启动 ===== -->
+<div class="splash" id="splash">
+  <div class="splash-icon">🏡</div>
+  <h1>心愈小馆</h1>
+  <p>一个温柔的心理自助空间</p>
+  <button class="splash-btn" onclick="enter()">进来坐坐</button>
+</div>
+
+<!-- ===== 主应用 ===== -->
+<div class="app" id="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="icon">🩺</div>
+    <h1>心愈小馆</h1>
+    <p>从此刻需要，到每日练习，再到系统修习——<br>按你自己的节奏来就好。</p>
+  </div>
+
+  <!-- 第一层：情绪急救 -->
+  <div class="layer-section layer-level-1">
+    <div class="layer-title">
+      🌱 即刻·情绪急救
+      <span class="lt-badge">需要时就来</span>
+    </div>
+    <div class="layer-grid">
+      <div class="layer-card" onclick="showPage('emotion')">
+        <span class="lc-emoji">💭</span>
+        <span class="lc-label">此刻感觉</span>
+        <span class="lc-desc">心里的堵，我来接住</span>
+      </div>
+      <div class="layer-card" onclick="showPage('breath')">
+        <span class="lc-emoji">🌊</span>
+        <span class="lc-label">呼吸空间</span>
+        <span class="lc-desc">静下来，回到身体</span>
+      </div>
+      <div class="layer-card" onclick="showPage('body')">
+        <span class="lc-emoji">🫂</span>
+        <span class="lc-label">身体在说话</span>
+        <span class="lc-desc">疼的地方也有话</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第二层：日常温养 -->
+  <div class="layer-section layer-level-2">
+    <div class="layer-title">
+      🌿 日常·每日温养
+      <span class="lt-badge">每天5分钟</span>
+    </div>
+    <div class="layer-grid">
+      <div class="layer-card" onclick="showPage('days')">
+        <span class="lc-emoji">🌱</span>
+        <span class="lc-label">七日自愈</span>
+        <span class="lc-desc">每天一小步，慢慢来</span>
+      </div>
+      <div class="layer-card" onclick="showPage('library')">
+        <span class="lc-emoji">📚</span>
+        <span class="lc-label">疗愈文库</span>
+        <span class="lc-desc">系统学，慢慢懂</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第三层：系统修习 -->
+  <div class="layer-section layer-level-3">
+    <div class="layer-title">
+      🌳 深化·系统修习
+      <span class="lt-badge">深入学习</span>
+    </div>
+    <div class="layer-grid">
+      <div class="layer-card" onclick="showPage('emotion')" style="opacity:0.6;">
+        <span class="lc-emoji">📖</span>
+        <span class="lc-label">叙事疗愈工作坊</span>
+        <span class="lc-desc">即将开放</span>
+      </div>
+      <div class="layer-card" onclick="showPage('emotion')" style="opacity:0.6;">
+        <span class="lc-emoji">🎯</span>
+        <span class="lc-label">个案预约</span>
+        <span class="lc-desc">一对一陪伴</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 页面：此刻感觉 ===== -->
+  <div class="page" id="page-emotion">
+    <button class="back-btn" onclick="showHome()">← 回到首页</button>
+    <div class="page-title">💭 此刻感觉怎么样？</div>
+    <div class="page-sub">选一个你现在最明显的感受——没有"对"或"错"，只有"真实"。</div>
+
+    <div class="emotion-grid" id="emotionGrid"></div>
+    <div class="emotion-result" id="emotionResult"></div>
+  </div>
+
+  <!-- ===== 页面：身体在说话 ===== -->
+  <div class="page" id="page-body">
+    <button class="back-btn" onclick="showHome()">← 回到首页</button>
+    <div class="page-title">🫂 身体在说话</div>
+    <div class="page-sub">身体的每个不适，都可能是心灵在轻轻敲你的门。<br>点击部位，看看它在跟你说什么。</div>
+
+    <div class="body-container">
+      <div class="body-svg-wrap">
+        <svg viewBox="0 0 120 300" xmlns="http://www.w3.org/2000/svg">
+          <!-- 头 -->
+          <ellipse cx="60" cy="28" rx="22" ry="24" fill="#f5efe8" stroke="#c4b49a" stroke-width="1.2"/>
+          <!-- 脖子 -->
+          <rect x="52" y="48" width="16" height="10" rx="4" fill="#f5efe8" stroke="#c4b49a" stroke-width="1"/>
+          <!-- 肩膀/躯干 -->
+          <path d="M30 60 Q30 55 40 58 L80 58 Q90 55 90 60 L95 100 L25 100 Z" fill="#f5efe8" stroke="#c4b49a" stroke-width="1.2"/>
+          <!-- 手臂左 -->
+          <path d="M30 62 Q22 80 20 110 Q22 112 26 112 Q28 90 34 66" fill="#f5efe8" stroke="#c4b49a" stroke-width="1"/>
+          <!-- 手臂右 -->
+          <path d="M90 62 Q98 80 100 110 Q98 112 94 112 Q92 90 86 66" fill="#f5efe8" stroke="#c4b49a" stroke-width="1"/>
+          <!-- 腹部 -->
+          <rect x="30" y="95" width="60" height="45" rx="8" fill="#f5efe8" stroke="#c4b49a" stroke-width="1"/>
+          <!-- 骨盆 -->
+          <ellipse cx="60" cy="150" rx="28" ry="12" fill="#f5efe8" stroke="#c4b49a" stroke-width="1"/>
+          <!-- 腿左 -->
+          <path d="M38 155 Q34 190 32 230 Q34 232 38 232 Q40 200 42 158" fill="#f5efe8" stroke="#c4b49a" stroke-width="1"/>
+          <!-- 腿右 -->
+          <path d="M82 155 Q86 190 88 230 Q86 232 82 232 Q80 200 78 158" fill="#f5efe8" stroke="#c4b49a" stroke-width="1"/>
+
+          <!-- 点击点 -->
+          <circle id="dot-head" class="body-dot" cx="60" cy="26" r="6" fill="none" stroke="#d4c5b0" stroke-width="1.5" data-part="head"/>
+          <circle id="dot-neck" class="body-dot" cx="60" cy="52" r="5" fill="none" stroke="#d4c5b0" stroke-width="1.5" data-part="neck"/>
+          <circle id="dot-shoulder" class="body-dot" cx="34" cy="62" r="5" fill="none" stroke="#d4c5b0" stroke-width="1.5" data-part="shoulder"/>
+          <circle id="dot-back" class="body-dot" cx="60" cy="80" r="6" fill="none" stroke="#d4c5b0" stroke-width="1.5" data-part="back"/>
+          <circle id="dot-stomach" class="body-dot" cx="60" cy="110" r="6" fill="none" stroke="#d4c5b0" stroke-width="1.5" data-part="stomach"/>
+          <circle id="dot-pelvis" class="body-dot" cx="60" cy="148" r="5" fill="none" stroke="#d4c5b0" stroke-width="1.5" data-part="pelvis"/>
+          <circle id="dot-knee" class="body-dot" cx="36" cy="190" r="5" fill="none" stroke="#d4c5b0" stroke-width="1.5" data-part="knee"/>
+          <circle id="dot-arm" class="body-dot" cx="22" cy="100" r="5" fill="none" stroke="#d4c5b0" stroke-width="1.5" data-part="arm"/>
+        </svg>
+      </div>
+      <div class="body-points" id="bodyPoints"></div>
+    </div>
+  </div>
+
+  <!-- ===== 页面：七日自愈 ===== -->
+  <div class="page" id="page-days">
+    <button class="back-btn" onclick="showHome()">← 回到首页</button>
+    <div class="page-title">🌱 七日自愈</div>
+    <div class="page-sub">每天5分钟，给自己一个温柔的练习。不需要一次性做好，只要开始就够了。</div>
+    <div id="daysContainer"></div>
+  </div>
+
+  <!-- ===== 页面：呼吸空间 ===== -->
+  <div class="page" id="page-breath">
+    <button class="back-btn" onclick="showHome()">← 回到首页</button>
+    <div class="page-title">🌊 呼吸空间</div>
+    <div class="page-sub">不需要想什么，只要跟着呼吸的节奏就好。我来陪你。</div>
+
+    <div class="breath-area">
+      <div class="breath-circle" id="breathCircle">
+        <span class="bc-text" id="breathText">准备好</span>
+      </div>
+      <button class="breath-btn" id="breathBtn" onclick="toggleBreath()">开始呼吸</button>
+      <div class="breath-tip">
+        吸气 4 秒 → 屏住 7 秒 → 呼气 8 秒<br>
+        重复3次，让神经系统慢慢平静下来。
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 页面：疗愈文库 ===== -->
+  <div class="page" id="page-library">
+    <button class="back-btn" onclick="showHome()">← 回到首页</button>
+    <div class="page-title">📚 疗愈文库</div>
+    <div class="page-sub">印心疗愈师完整修习体系</div>
+    
+    <div class="library-toc">
+      <div style="font-size:12px;color:#a09080;margin-bottom:8px;">共 7 篇 · 点击章节阅读</div>
+      <div id="libraryContent"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    心愈小馆 · 温柔自愈空间 🩺
+  </div>
+</div>
+
+<script>
+// ===== 数据 =====
+const emotions = [
+  {id:'anxiety',emoji:'😰',label:'焦虑',msg:'你心里有一团火烧着，又好像有一块石头压着。这种「既紧张又跑不掉」的感觉，真的很累。',action:'把手放在胸口，感受那里的温度。对自己说三遍："我允许自己紧张，这个感觉会过去。"然后慢慢喝一口温水，感受水流过喉咙。'},
+  {id:'irritate',emoji:'😤',label:'烦躁',msg:'看什么都不顺眼，谁都不想理。其实不是事情真的有那么糟，是你积压的疲惫在敲门了。',action:'找个安静的地方，闭上眼睛，用力握紧拳头5秒，然后"哈——"地松开。重复3次。把那股烦躁的能量，从手里放出去。'},
+  {id:'sad',emoji:'😢',label:'悲伤',msg:'心里空空的，或者重重的。悲伤不是软弱——它是爱没有被接住的样子。想哭的话，就让它流出来。',action:'找一个让你有安全感的姿势（抱着枕头／裹紧毯子），把手放在心口，对自己说："我看到你了，我知道你很难过，我在这里陪你。"哭出来也没关系。'},
+  {id:'angry',emoji:'😠',label:'愤怒',msg:'你的边界被越过了，或者你一直忍着没说的话终于憋不住了。愤怒不是坏东西，它在保护你。',action:'拿起枕头用力捶几下，或者在纸上用力乱涂乱画。把那股"我要爆发"的力量，找一个不伤害自己也不伤害别人的出口放出来。'},
+  {id:'lonely',emoji:'🥺',label:'孤单',msg:'不是身边没人，而是心里觉得"没有人真正懂我"。这种感受很真实，也很深。',action:'打开手机备忘录，给自己写一句话："今天我感受到孤单，这很正常。我在这里，我陪着自己。"然后去做一件和自己相处的小事——泡杯茶、散个步。'},
+  {id:'lost',emoji:'😶',label:'迷茫',msg:'不知道往哪走，好像怎么做都不对。迷茫不是「你不行」，而是你在旧路和新路之间的那片荒原。',action:'不用急着找方向。今晚只做一件事：在纸上写下"我现在知道的是____"，填上三件你确定的事。哪怕只是"我知道我渴了"，那也是方向。'},
+  {id:'numb',emoji:'😐',label:'麻木',msg:'没有大喜大悲，就是……没感觉。好像隔着一层玻璃看自己的生活。这不是冷漠，这是你的心为了保护你，暂时把感受关掉了。',action:'找一个冰块握在手心，感受那种冰凉的刺痛。或者使劲搓搓双手，直到发热。从身体的感受开始，一点一点回到"活着"的感觉里。'},
+  {id:'tired',emoji:'😩',label:'疲惫',msg:'不是缺觉的那种累，是心里被掏空的感觉。要做的事情太多，给自己的照顾太少。',action:'现在，放下手机，做一件"不需要对任何人负责"的事：发呆5分钟，或者听一首完全没有歌词的纯音乐。允许自己"没有用"一会儿。'},
+];
+
+const bodyParts = [
+  {id:'head',icon:'🤕',title:'头部／偏头痛',msg:'你心里装了太多事，理性和感受在打架。你太用"想"来过日子了，试着用"感受"来过。"想清楚"不是唯一的活法。试试把正在纠结的事写下来，然后合上本子。告诉自己："今晚不想了，明天再说。"'},
+  {id:'neck',icon:'🧣',title:'颈部僵硬',msg:'你不容易转头看向自己的方向。总是顺着别人的意思走，或者一直在"扛"。试着慢慢转动脖子，向左、向右，感受那个"被允许看到不同方向"的感觉。'},
+  {id:'shoulder',icon:'🎒',title:'肩膀酸痛',msg:'你在替别人背着东西。责任太多，放下又怕别人失望。试着耸耸肩再猛地放下，对自己说："这是我的人生，我不需要撑住所有人。"'},
+  {id:'back',icon:'🔙',title:'背部不适',msg:'缺乏支持感，对未来不安。你总觉得只能靠自己，没有可以靠的地方。背面是我们看不到的地方——那里藏着你不愿意承认的脆弱。试着靠着墙站一会儿，感受被支撑的感觉。'},
+  {id:'stomach',icon:'🍽️',title:'胃部不适',msg:'有情绪你咽下去了。愤怒、委屈、想说的话，都吞进了肚子里。下次想说又咽回去的时候，轻轻按着胃，问自己："如果不吞下去，我想说什么？"'},
+  {id:'pelvis',icon:'🔒',title:'骨盆／下腹',msg:'与安全感、性、创造力有关。你可能在关系中模糊了自己的边界。下腹是生命之源，这里有你的力量。试着做几次骨盆轻轻前后摇动的动作，感受那个被你遗忘的核心。'},
+  {id:'knee',icon:'🦵',title:'膝盖／腿无力',msg:'你想往前走，但有什么拖住了你。或者你害怕迈出那一步。膝盖承载的是"前进"的意图。不想走，不敢走，走不动。现在你不需要大步向前，只要能抬起一只脚就够了。'},
+  {id:'arm',icon:'💪',title:'手臂／手',msg:'你抓得太紧，或者在拒绝什么。手臂是我们与世界接触的桥梁。放松手指，甩甩手腕，让那股"必须抓住"的力气放掉一些。'},
+];
+
+const days = [
+  {num:1,title:'承认 · 我现在是这样',preview:'不需要改变什么，只是对自己说一句实话。',detail:'选一个今天最真实的感受（哪怕只是"我好烦"），对着镜子或录音机，完整地说出来："我今天的感觉是______，不怪别人，我只是想承认这一点。"<br><br>不用分析、不用解释、不用评判——就是承认。承认本身就是力量。',action:'写下一句话：<br>"我今天承认：__________________"'},
+  {num:2,title:'呼吸 · 回到身体里',preview:'你不在你的脑袋里，你在你的身体里。',detail:'找个舒服的姿势坐下或躺下。把一只手放在心口，一只手放在肚子。<br><br>吸气时，感受肚子轻轻鼓起。<br>呼气时，感受肚子慢慢落下。<br><br>做5次就够了。如果走神了，就温柔地把注意力带回到手上。',action:'现在试一次：<br>吸气4秒 → 呼气6秒<br>做3次，感受肩膀下沉的感觉。'},
+  {num:3,title:'释放 · 让情绪流出来',preview:'压住的情绪需要出口，不是分析，是流动。',detail:'选一个今天困扰你的情绪。<br><br>1. 拿一张纸，用力在上面画这个情绪的颜色和形状（乱画就行）<br>2. 把它撕碎——慢慢地，一张一张撕<br>3. 把碎片放进垃圾桶，对自己说："我允许这个情绪离开。"',action:'不需要好看，不需要有意义。<br>画它 → 撕它 → 扔它。<br>就这么简单。'},
+  {num:4,title:'对话 · 听听内心的声音',preview:'你心里有一个声音，它很低，但一直在。',detail:'找一个安静的地方，闭上眼睛。问自己三个问题，不用急着回答，让答案慢慢浮现：<br><br>"今天的我，真正需要的是什么？"<br>"我有什么话一直没对自己说？"<br>"如果我是我自己的好朋友，我会对自己说什么？"',action:'把这三个答案写下来。不需要给别人看。<br>这是你和你自己的私密对话。'},
+  {num:5,title:'界限 · 可以不用一直好',preview:'你不需要对所有人的情绪负责。',detail:'今天练习说"不"——哪怕只是在心里说。<br><br>想想最近一次你其实不想答应但还是答应了的事。<br>闭上眼睛，在心里重新演一遍那个场景，这次你说了："不好意思，这次不行。"<br><br>感受说"不"之后，身体是紧了还是松了？',action:'今晚睡前对自己说：<br>"我今天没有义务让所有人满意。<br>我已经够好了。"'},
+  {num:6,title:'慈悲 · 给自己一个小小的温柔',preview:'你总是对别人温柔，轮到自己就忘了。',detail:'拿出左手，想象它是你的好朋友。用右手轻轻握住左手，对它说（出声或默念都可以）：<br><br>"你辛苦了。<br>你已经做得很好了。<br>不需要完美，你已经够好了。<br>我在这里，我陪着你。"',action:'做一件"只为了让自己开心"的小事：<br>听一首老歌 / 吃想吃的东西 / 单纯地发一会儿呆。'},
+  {num:7,title:'前行 · 向前一小步',preview:'不需要大步，只要一小步。',detail:'回顾这7天，选一个你最有感觉的练习。不用多，就一个。<br><br>然后问自己：<br>"如果接下来我只做一件事来照顾自己，那会是什么？"<br><br>把它写下来。贴在看得见的地方。<br>明天开始，不用多做，就做这一件。',action:'写下一句承诺：<br>"为了照顾好自己，接下来我会：<br>________________________"<br><br>💗 你做到了。7天，你从头到尾陪着自己走了一段。'},
+];
+
+// ===== 初始化 =====
+function enter(){
+  document.getElementById('splash').classList.add('hide');
+  const app=document.getElementById('app');
+  app.classList.add('show');
+  initEmotions();
+  initBody();
+  initDays();
+  initLibrary();
+}
+function showHome(){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+}
+function showPage(id){
+  showHome();
+  document.getElementById('page-'+id).classList.add('active');
+  if(id==='emotion'){
+    document.getElementById('emotionResult').classList.remove('show');
+    document.querySelectorAll('.emotion-card').forEach(c=>c.classList.remove('selected'));
+  }
+}
+
+// ===== 情绪 =====
+function initEmotions(){
+  const g=document.getElementById('emotionGrid');
+  emotions.forEach(e=>{
+    const c=document.createElement('div');
+    c.className='emotion-card';
+    c.innerHTML=`<div class="e-emoji">${e.emoji}</div><div class="e-label">${e.label}</div>`;
+    c.onclick=()=>selectEmotion(e.id);
+    g.appendChild(c);
+  });
+}
+function selectEmotion(id){
+  const e=emotions.find(x=>x.id===id);
+  document.querySelectorAll('.emotion-card').forEach(c=>c.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  const r=document.getElementById('emotionResult');
+  r.innerHTML=`
+    <div class="er-title">${e.emoji} ${e.label}</div>
+    <div class="er-msg">${e.msg}</div>
+    <div class="er-action"><strong>🌿 可以试试：</strong><br>${e.action}</div>
+  `;
+  r.classList.add('show');
+}
+
+// ===== 身体 =====
+function initBody(){
+  const container=document.getElementById('bodyPoints');
+  bodyParts.forEach(p=>{
+    const div=document.createElement('div');
+    div.className='body-part';
+    div.id='bp-'+p.id;
+    div.innerHTML=`
+      <div class="bp-title"><span class="icon">${p.icon}</span>${p.title}</div>
+      <div class="bp-detail">${p.msg.replace(/\n/g,'<br>')}</div>
+    `;
+    div.onclick=()=>toggleBodyPart(p.id);
+    container.appendChild(div);
+  });
+  // SVG dots
+  document.querySelectorAll('.body-dot').forEach(dot=>{
+    dot.addEventListener('click',()=>{
+      const pid=dot.dataset.part;
+      toggleBodyPart(pid);
+    });
+  });
+}
+function toggleBodyPart(id){
+  const bp=document.getElementById('bp-'+id);
+  const detail=bp.querySelector('.bp-detail');
+  const isShow=detail.classList.contains('show');
+  // hide all
+  document.querySelectorAll('.bp-detail').forEach(d=>d.classList.remove('show'));
+  document.querySelectorAll('.body-part').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.body-dot').forEach(d=>d.classList.remove('active'));
+  if(!isShow){
+    detail.classList.add('show');
+    bp.classList.add('active');
+    const dot=document.querySelector(`.body-dot[data-part="${id}"]`);
+    if(dot) dot.classList.add('active');
+    // scroll
+    setTimeout(()=>bp.scrollIntoView({behavior:'smooth',block:'center'}),100);
+  }
+}
+
+// ===== 七日 =====
+function initDays(){
+  const container=document.getElementById('daysContainer');
+  days.forEach(d=>{
+    const card=document.createElement('div');
+    card.className='day-card';
+    card.innerHTML=`
+      <div class="day-num">DAY ${d.num} / 7</div>
+      <div class="day-title">${d.title}</div>
+      <div class="day-preview">${d.preview}</div>
+    `;
+    card.onclick=()=>toggleDay(d.num);
+    container.appendChild(card);
+    const detail=document.createElement('div');
+    detail.className='day-detail';
+    detail.id='day-detail-'+d.num;
+    detail.innerHTML=`
+      ${d.detail}
+      <div class="dd-action"><strong>📝 今日行动：</strong><br>${d.action}</div>
+    `;
+    container.appendChild(detail);
+  });
+}
+function toggleDay(num){
+  const d=document.getElementById('day-detail-'+num);
+  d.classList.toggle('show');
+  if(d.classList.contains('show')){
+    setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'center'}),100);
+  }
+}
+
+// ===== 呼吸 =====
+let breathTimer=null;
+let breathRunning=false;
+let breathPhase=0; // 0:inhale,1:hold,2:exhale
+function toggleBreath(){
+  const btn=document.getElementById('breathBtn');
+  const circle=document.getElementById('breathCircle');
+  const text=document.getElementById('breathText');
+  if(breathRunning){
+    clearTimeout(breathTimer);
+    breathRunning=false;
+    btn.textContent='重新开始';
+    circle.className='breath-circle';
+    text.textContent='准备好';
+    return;
+  }
+  breathRunning=true;
+  btn.textContent='停止';
+  breathPhase=0;
+  doBreathStep(circle,text,btn);
+}
+function doBreathStep(circle,text,btn){
+  if(!breathRunning) return;
+  if(breathPhase===0){
+    // Inhale 4s
+    text.textContent='吸气…';
+    circle.className='breath-circle inhale';
+    breathTimer=setTimeout(()=>{
+      breathPhase=1;
+      doBreathStep(circle,text,btn);
+    },4000);
+  }else if(breathPhase===1){
+    // Hold 7s
+    text.textContent='屏住…';
+    circle.className='breath-circle';
+    breathTimer=setTimeout(()=>{
+      breathPhase=2;
+      doBreathStep(circle,text,btn);
+    },7000);
+  }else{
+    // Exhale 8s
+    text.textContent='呼气…';
+    circle.className='breath-circle exhale';
+    breathTimer=setTimeout(()=>{
+      breathPhase=0;
+      // cycle count
+      const cycles=parseInt(text.dataset.cycles||'0')+1;
+      text.dataset.cycles=cycles;
+      if(cycles>=3){
+        breathRunning=false;
+        btn.textContent='再来一次';
+        circle.className='breath-circle';
+        text.textContent='👏 很好';
+        text.dataset.cycles='0';
+        return;
+      }
+      doBreathStep(circle,text,btn);
+    },8000);
+  }
+}
+
+// 文库数据
+const libraryChapters = [
+  {
+    num: '第一篇',
+    title: '导论：什么是印心疗愈',
+    content: `
+      <div class="lib-section">一、疗愈的本质</div>
+      <p>疗愈不是一份工作，而是一份智慧生活的修持，是生命迈向通透圆融的精进。</p>
+      <ul class="lib-list">
+        <li>帮助人们从问题中发现不断重复的苦难模式，并从中跳脱出来</li>
+        <li>疗愈有明确的指向，需要专业的技术支撑</li>
+        <li>疗愈师的终极任务是<strong>"唤醒"</strong>，而非<strong>"拯救"</strong></li>
+      </ul>
+      
+      <table>
+        <tr><th>维度</th><th>课程</th><th>疗愈</th><th>陪愈</th></tr>
+        <tr><td>核心</td><td>提升认知</td><td>看见苦痛</td><td>陪伴巩固</td></tr>
+        <tr><td>作用</td><td>生出觉知</td><td>指出方向/转化扬升</td><td>持续突破</td></tr>
+      </table>
+      
+      <div class="lib-section">二、生命牢笼：苦难的根源</div>
+      <div class="lib-blockquote">每个人都筑起了自己的城墙，看似一方天地，实则一座牢笼。</div>
+      <p>牢笼是谁创造的？——<strong>是小我创造的</strong>。每个人的名字都是"小我"的空间。</p>
+      <p>有苦的地方，活在受害的牢笼里，这里一定是"小我"。情绪是"小我"，情感是"大我"。</p>
+      
+      <p><strong>意识发展的四个层次：</strong></p>
+      <table>
+        <tr><th>层次</th><th>特征</th><th>发展阶段</th></tr>
+        <tr><td>小我</td><td>由恐惧支配，依赖二元分裂而存在</td><td>1-7岁</td></tr>
+        <tr><td>大我</td><td>愿意与外在世界发生关系，开始分享</td><td>7-13岁</td></tr>
+        <tr><td>无我</td><td>无时间无空间，纯粹的给出</td><td>13-成年</td></tr>
+        <tr><td>超我</td><td>没有"我"也没有"他"，只有纯粹的"在"</td><td>成年后</td></tr>
+      </table>
+      
+      <div class="lib-blockquote">疗愈师本身要净化到"超我"的境界，才能带领人们脱离苦海。</div>
+      
+      <p><strong>受害者牢笼：</strong>三个主要角色——受害者（透过弱者身份控制他人）、迫害者（批判/指责/欺凌）、拯救者（合理化/给忠告/过度帮助）。</p>
+      <p>疗愈师懂得：用受害者破受害者、用迫害者破迫害者、用拯救者破拯救者。唯一区别：疗愈师有觉知地进入，案主却是无意识地陷入。</p>
+      
+      <p><strong>问题的本质：</strong>有"小我"的地方就有问题。问题存在的目的就是要让你不舒服。抗拒问题，问题就越大。疗愈师不是为解决问题而生，疗愈师是帮助人们找到问题背后的心理动因，<strong>终止那个动因</strong>。</p>
+    `
+  },
+  {
+    num: '第一篇续',
+    title: '七心 · 六慧 · 生命故事',
+    content: `
+      <div class="lib-section">三、疗愈师的"七心"</div>
+      <table>
+        <tr><th>心</th><th>含义</th></tr>
+        <tr><td>敬畏之心</td><td>敬畏生命，不介入他人业力，保有自己的灵场</td></tr>
+        <tr><td>超然耐心</td><td>忘掉时间、忘掉你我、忘掉利益，陪伴案主经验生命的过程</td></tr>
+        <tr><td>清明之心</td><td>明心见性，以真实之力刺入黑暗——点灯人</td></tr>
+        <tr><td>无我之心</td><td>放下所有偏见与主观，以心触碰心</td></tr>
+        <tr><td>洞见之心</td><td>对生命的深刻体悟所带出来的洞见</td></tr>
+        <tr><td>金刚之心</td><td>面对案主的昏睡和逃跑，具足大喝一声的力量</td></tr>
+        <tr><td>慈悲之心</td><td>来自对人性的了解，放下人间的道德</td></tr>
+      </table>
+      
+      <div class="lib-section">四、疗愈师的"六慧"</div>
+      <table>
+        <tr><th>慧</th><th>说明</th></tr>
+        <tr><td>鼓舞之慧</td><td>敏锐捕捉「气馁」，用鼓舞推动前进</td></tr>
+        <tr><td>推动之慧</td><td>像禅师般引导，不背负对方的重担</td></tr>
+        <tr><td>诚实之慧</td><td>如实如是，温和且坚定地指认</td></tr>
+        <tr><td>禅机之慧</td><td>聆听道之讯息，捕捉话锋一转的契机</td></tr>
+        <tr><td>教导之慧</td><td>透过隐喻、故事、模型等深化认知</td></tr>
+        <tr><td>典范之慧</td><td>自我实践，自我面质，活出真实</td></tr>
+      </table>
+      
+      <p><strong>五大专业技术：</strong>沟通 → 梳理 → 整合 → 复愈 → 规划</p>
+      
+      <div class="lib-section">五、生命故事与叙事疗愈</div>
+      <div class="lib-blockquote">一个不曾跳出生命故事的人，他一直生活在过去的牢笼里。</div>
+      <p><strong>生命故事的五把锁：</strong>角色之锁、时间之锁、创伤之锁、情绪之锁、信念之锁。</p>
+      <p><strong>三个核心心理创伤根源：</strong>心碎 → 无价值 → 罪恶感。</p>
+      <p><strong>叙事疗愈五技巧：</strong>①倾听 ②情绪释放 ③厘清事件脉络 ④理清背后感受 ⑤指出疗愈方向。</p>
+      <div class="lib-blockquote">主诉是案主说的第一句话。没有主诉就没有疗愈。</div>
+    `
+  },
+  {
+    num: '第二篇',
+    title: '太极心沟通',
+    content: `
+      <div class="lib-blockquote">生命就是关系，关系中最重要的就是沟通，最大成本的也是沟通。</div>
+      <p><strong>"沟"</strong>：此处与彼处分离的状态。<strong>"通"</strong>：将分离的两处连接。言语只有达到同频共振，才叫沟通。</p>
+      
+      <p><strong>有效沟通的三种能力：</strong>感受力（向内）、感知力（向外）、觉知力（向上）。</p>
+      <p><strong>三大层次：</strong>共鸣（找到共同点）→ 共振（感同身受）→ 共创（迸发智慧灵感）。</p>
+      
+      <p><strong>立体沟通要素：</strong>言语7% · 声音24% · 面部表情30% · 行为肢体34% · 外观5%</p>
+      <div class="lib-blockquote">不要100%相信一个人说的话，因为语言100%是被修饰过的。</div>
+      
+      <p><strong>言语导引八大工具：</strong>轻点推动 · 鹦鹉学舌 · 换句话说 · 邀请说明 · 善用鼓励 · 概括一下 · 总结归纳 · 善用沉默</p>
+      
+      <p><strong>言谈底下的动力结构：</strong>欲求动力（趋向想要的）vs 恐惧动力（远离害怕的）。顺势而为，因势利导。</p>
+      
+      <p><strong>太极心沟通八步法：</strong></p>
+      <table>
+        <tr><th>步</th><th>阴阳</th><th>内容</th></tr>
+        <tr><td>1</td><td>☀️</td><td>打开话题，确定主题</td></tr>
+        <tr><td>2-3</td><td>🌙</td><td>我观察到+我听到+导引</td></tr>
+        <tr><td>4</td><td>☀️</td><td>话锋一转</td></tr>
+        <tr><td>5-6</td><td>🌙</td><td>价值观取向+生命愿景</td></tr>
+        <tr><td>7-8</td><td>☀️</td><td>植入重点+生命蓝图</td></tr>
+      </table>
+    `
+  },
+  {
+    num: '第三篇',
+    title: '情绪疗愈',
+    content: `
+      <div class="lib-blockquote">情绪没有好坏，情绪就只是情绪。情绪背后最核心的诉求就是爱。</div>
+      
+      <p><strong>六层情绪意识：</strong>表意识 → 前意识（情绪泡沫） → 潜意识 → 无意识（家族承接） → 深层意识（集体情绪） → 超意识（和平宁静）</p>
+      
+      <p>当一个人有情绪时，只需要问两个问题：<strong>你在害怕什么？你想得到什么？</strong></p>
+      
+      <p><strong>回避情绪的四种方式：</strong>评断情绪（有情绪是可耻的）· 猜测情绪（可能是因为下雨）· 解释情绪（因为太累了）· 思考情绪（分析贡献比例）</p>
+      
+      <p><strong>情绪释放引导（不超过3分钟）：</strong>看到情绪 → 邀请闭上眼睛 → 引导表达 → 让泪水流淌 → 深呼吸回归</p>
+      
+      <p><strong>情绪切片（浅催眠沟通术）：</strong>探询顺序：部位 → 颜色 → 质地 → 温度 → 大小 → 重量 → 流速 → 时间</p>
+      
+      <p><strong>情绪张力训练12段：</strong>怨恨 → 悲伤 → 羞耻 → 卑微 → 害怕 → 退缩 → 邪恶 → 怀疑 → 暴躁 → 傲慢 → 狂喜 → 扬升</p>
+      
+      <div class="lib-blockquote">疗愈师需要有能量弹性，疗愈师的能量是自由的。</div>
+    `
+  },
+  {
+    num: '第四篇',
+    title: '心身健康与疾病疗愈',
+    content: `
+      <div class="lib-blockquote">那些反复疼痛的地方，也是心灵的哭泣声。</div>
+      
+      <p><strong>常见慢性疼痛心理隐喻：</strong></p>
+      <table>
+        <tr><th>部位</th><th>可能心理根源</th></tr>
+        <tr><td>颈部僵硬</td><td>害怕表达不同意见，无法"转头"看见自己</td></tr>
+        <tr><td>肩膀疼痛</td><td>背负过多责任，"我必须撑住一切"</td></tr>
+        <tr><td>背部下段</td><td>经济恐惧，缺乏支持感</td></tr>
+        <tr><td>胃部胀痛</td><td>情绪吞咽，愤怒无法表达</td></tr>
+        <tr><td>偏头疼</td><td>内在冲突，"理性与感受"拉扯</td></tr>
+        <tr><td>长期疲劳</td><td>情绪性压抑，灵魂耗竭感</td></tr>
+      </table>
+      
+      <p><strong>疾病沟通五大原则：</strong>不轻下判断 · 不急于鼓励 · 陪伴不控制 · 留空间不催促 · 提问多于教导</p>
+      
+      <p><strong>疾病疗愈七步法：</strong></p>
+      <ol class="lib-list">
+        <li>列出所有病痛</li>
+        <li>排出重要顺序</li>
+        <li>了解发生时间线</li>
+        <li>询问最想疗愈的</li>
+        <li>洞察核心创伤和心理动力</li>
+        <li>归纳沟通，做内在冥想</li>
+        <li>制定疗愈管理规划</li>
+      </ol>
+      
+      <p><strong>五级心理状态：</strong>一级（心理韧性）→ 二级（心理困扰）→ 三级（心理耗竭）→ 四级（轻度障碍）→ 五级（重度障碍-必须转介）</p>
+      
+      <p><strong>禁忌行为（红线）：</strong>不得给医学建议 · 不得擅自诊断 · 不得情绪对抗 · 不得模糊关系 · 不得拖延转介 · 不得传播隐私</p>
+    `
+  },
+  {
+    num: '第五篇',
+    title: '面相与心身健康',
+    content: `
+      <p><strong>三相同源理论：</strong>身相（体型体态）· 心相（心理精神）· 美相（整体状态）</p>
+      
+      <div class="lib-blockquote">相由心生，容由心养，貌似内在情感的定格照片。</div>
+      
+      <p><strong>面部区域与心理主题对应：</strong></p>
+      <table>
+        <tr><th>区域</th><th>心理主题</th></tr>
+        <tr><td>额头</td><td>思维、父亲关系（额纹重=思虑重）</td></tr>
+        <tr><td>眉毛</td><td>意志、自我表述</td></tr>
+        <tr><td>眼睛</td><td>情绪流动、感知（眼神=沧桑=故事）</td></tr>
+        <tr><td>鼻子</td><td>自尊、金钱关系</td></tr>
+        <tr><td>嘴巴</td><td>关系与界限</td></tr>
+        <tr><td>下巴</td><td>生命韧性、自我支撑</td></tr>
+      </table>
+      
+      <p><strong>情绪长期累积对容貌的影响：</strong>焦虑→黑眼圈/额头紧绷 · 忧郁→面色灰暗/眼神空洞 · 愤怒→眉间紧缩/轮廓僵硬 · 害怕→面部消瘦/眼神游移 · 喜悦→面容饱满/肌肤透亮</p>
+      
+      <p><strong>容貌修复三步法：</strong>①识别——看见旧有的模式 ②照见——连结情绪源头 ③松动——以新的信念重塑</p>
+      <div class="lib-blockquote">容貌是心理盔甲的实体化，也可以成为"脱甲归真"的入口。</div>
+    `
+  },
+  {
+    num: '第六篇',
+    title: '个案技术与家族系统',
+    content: `
+      <div class="lib-blockquote">叙事疗愈是基础，情绪疗愈要在叙事疗愈后发生。</div>
+      
+      <p><strong>典型个案流程：</strong></p>
+      <ol class="lib-list">
+        <li>建立连接：XX给你的困扰是什么？</li>
+        <li>探寻感受：回到事件源头，找到情绪原点</li>
+        <li>深度疗愈：角色代表出场，承认与表达</li>
+        <li>整合转念：鞠躬臣服，回归自己的位置</li>
+        <li>踩出下一步：落实到具体行动</li>
+      </ol>
+      
+      <p><strong>家庭秩序核心心法：</strong></p>
+      <div class="lib-blockquote">家庭不会困住一个人，真正困住人的是他在家庭中错误的位置。当一个人回到自己的位置，他的人生就开始流动了，这就是秩序。</div>
+      
+      <p><strong>关键表达：</strong>"爸爸妈妈，你们承担你们的责任，我承担我自己的责任" · "爸爸，妈妈，这是我的家，这是我的责任"</p>
+      
+      <p><strong>一个生命的四个阶段：</strong></p>
+      <table>
+        <tr><th>阶段</th><th>状态</th></tr>
+        <tr><td>迷</td><td>迷失在红尘、身份、功名利禄、婚姻、情感、健康、金钱里</td></tr>
+        <tr><td>悟</td><td>涅槃寂静，不再证明给任何人看</td></tr>
+        <tr><td>行</td><td>成为一个醒来的人</td></tr>
+        <tr><td>空</td><td>归向空，让生命留下一段传奇</td></tr>
+      </table>
+    `
+  },
+  {
+    num: '第七篇',
+    title: '成为被信任的疗愈师',
+    content: `
+      <div class="lib-blockquote">信任不是你说了什么，而是你"是什么"。</div>
+      
+      <p><strong>值得被信任的疗愈师特质：</strong>真实 · 慈悲 · 守界 · 觉知 · 持续修炼</p>
+      
+      <p><strong>疗愈师最常见的陷阱：</strong>"想帮忙"——但这背后常常是你自己的匮乏与焦虑。</p>
+      <p>你不是来拯救任何人，而是来陪他记起自己是谁。</p>
+      
+      <p><strong>持续成长的六条建议：</strong></p>
+      <ol class="lib-list">
+        <li>设立"自我修习系统"：每日静心/复盘/身体练习</li>
+        <li>定期接受专业督导或团体觉察</li>
+        <li>定期更新理论、工具与观念</li>
+        <li>允许自己进入空与无能</li>
+        <li>把成长"活出来"，而不是"说出来"</li>
+        <li>持续的与印心疗愈平台紧密合作</li>
+      </ol>
+      
+      <p><strong>持续性服务系统：</strong>个体健康管理 → 团体教学 → 企业服务 → 社区服务 → 自主创业</p>
+      
+      <div class="lib-blockquote">真正的疗愈者靠的是磁场，不是话术。你不需要完美，也不需要强大，你只需要活出真实。</div>
+      
+      <p style="margin-top:12px;text-align:center;color:#c4b49a;">💗 印心之旅，你我同在 💗</p>
+    `
+  }
+];
+
+function initLibrary() {
+  const container = document.getElementById('libraryContent');
+  if (!container) return;
+  libraryChapters.forEach((ch, idx) => {
+    const div = document.createElement('div');
+    div.className = 'lib-chapter';
+    div.innerHTML = '<div class="lib-chapter-header" onclick="toggleChapter(' + idx + ')">' +
+      '<div><div class="ch-num">' + ch.num + '</div><div class="ch-title">' + ch.title + '</div></div>' +
+      '<span class="ch-toggle">▼</span></div>' +
+      '<div class="lib-chapter-body" id="ch-body-' + idx + '">' + ch.content + '</div>';
+    container.appendChild(div);
+  });
+}
+
+function toggleChapter(idx) {
+  const body = document.getElementById('ch-body-' + idx);
+  const header = body.previousElementSibling;
+  body.classList.toggle('show');
+  header.classList.toggle('open');
+}
+</script>
+</body>
+</html>
